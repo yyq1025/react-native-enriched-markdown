@@ -5,6 +5,7 @@ public struct EnrichedMarkdownText: View {
     private let markdown: String
 
     @Environment(\.markdownStyleConfig) private var styleConfig
+    @Environment(\.markdownLinkPressHandler) private var onLinkPress
     @StateObject private var renderStore = MarkdownRenderStore()
 
     public init(_ markdown: String) {
@@ -13,7 +14,8 @@ public struct EnrichedMarkdownText: View {
 
     public var body: some View {
         MarkdownTextViewRepresentable(
-            attributedText: renderStore.attributedText
+            attributedText: renderStore.attributedText,
+            onLinkPress: onLinkPress
         )
         .fixedSize(horizontal: false, vertical: true)
         .onAppear {

@@ -29,6 +29,9 @@ public struct MarkdownTheme: Sendable {
         Heading(3)
             .font(.title2)
             .bold()
+        Link()
+            .foregroundStyle(.tint)
+            .underline()
         Strong()
         Emphasis()
     }
