@@ -37,6 +37,9 @@ final class ParagraphRenderer: NodeRenderer {
             contentStart += offset
         }
 
+        if isBlockImage {
+            context.rendersBlockImage = true
+        }
 
         if isTopLevel {
             factory.renderChildren(of: node, into: output, context: context)
@@ -48,6 +51,7 @@ final class ParagraphRenderer: NodeRenderer {
             }
         }
 
+        context.rendersBlockImage = false
 
         guard output.length > start else { return }
 

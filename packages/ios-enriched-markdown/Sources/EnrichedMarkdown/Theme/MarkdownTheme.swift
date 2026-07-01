@@ -37,5 +37,7 @@ public struct MarkdownTheme: Sendable {
         Code()
             .foregroundStyle(Color.secondary)
             .backgroundStyle(Color(uiColor: .quaternarySystemFill))
+        BlockImage()
+        InlineImage()
     }
 }
