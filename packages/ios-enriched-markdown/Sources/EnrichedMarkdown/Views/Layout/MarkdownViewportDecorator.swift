@@ -74,6 +74,15 @@ final class MarkdownViewportDecorator {
                 visibleCharacterRange: visibleRange,
                 config: config
             )
+            ListMarkerDrawer.draw(
+                in: context,
+                textStorage: textStorage,
+                textLayoutManager: textLayoutManager,
+                contentManager: contentManager,
+                origin: origin,
+                visibleCharacterRange: visibleRange,
+                config: config
+            )
         }
     }
 
