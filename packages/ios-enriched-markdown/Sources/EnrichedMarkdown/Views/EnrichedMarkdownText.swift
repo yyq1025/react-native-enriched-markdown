@@ -15,6 +15,7 @@ public struct EnrichedMarkdownText: View {
     public var body: some View {
         MarkdownTextViewRepresentable(
             attributedText: renderStore.attributedText,
+            styleConfig: styleConfig,
             onLinkPress: onLinkPress
         )
         .fixedSize(horizontal: false, vertical: true)
