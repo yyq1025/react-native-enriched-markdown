@@ -111,19 +111,4 @@ final class RenderContext {
         }
         return configColor
     }
-    private static let blockSpacerTemplate: NSParagraphStyle = {
-        let style = NSMutableParagraphStyle()
-        style.minimumLineHeight = 1
-        style.maximumLineHeight = 1
-        return style
-    }()
-
-    func spacerStyle(height: CGFloat, spacing: CGFloat = 0) -> NSMutableParagraphStyle {
-        let style = Self.blockSpacerTemplate.mutableCopy() as! NSMutableParagraphStyle
-        style.minimumLineHeight = height
-        style.maximumLineHeight = height
-        style.paragraphSpacing = spacing
-        return style
-    }
-
 }

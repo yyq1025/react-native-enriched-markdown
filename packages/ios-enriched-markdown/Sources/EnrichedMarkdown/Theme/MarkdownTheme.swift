@@ -40,5 +40,6 @@ public struct MarkdownTheme: Sendable {
         BlockImage()
         InlineImage()
         ThematicBreak()
+        CodeBlock()
     }
 }
