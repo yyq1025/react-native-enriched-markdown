@@ -53,6 +53,8 @@ final class RendererFactory {
             return ThematicBreakRenderer(config: config)
         case .codeBlock:
             return CodeBlockRenderer(factory: self, config: config)
+        case .blockquote:
+            return BlockquoteRenderer(factory: self, config: config)
         default:
             return childrenOnlyRenderer
         }
