@@ -1,21 +1,36 @@
+import CoreText
 import SwiftUI
 import UIKit
 
 public enum ThemeFontSpec: Equatable, Sendable {
     case textStyle(UIFont.TextStyle)
     case system(size: CGFloat, weight: UIFont.Weight, design: UIFontDescriptor.SystemDesign)
+    case custom(name: String, size: CGFloat)
 
     func resolve(traitCollection: UITraitCollection) -> UIFont {
         switch self {
+        case let .custom(name, size):
+            if let font = ThemeResolver.loadCustomFont(named: name, size: size) {
+                return font
+            }
+            return UIFont.systemFont(ofSize: size, weight: ThemeResolver.inferredWeight(from: name))
         case let .textStyle(style):
             return UIFont.preferredFont(forTextStyle: style, compatibleWith: traitCollection)
         case let .system(size, weight, design):
-            let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body, compatibleWith: traitCollection)
-                .withDesign(design)?
-                .addingAttributes([
-                    .traits: [UIFontDescriptor.TraitKey.weight: weight],
-                ]) ?? UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body, compatibleWith: traitCollection)
-            return UIFont(descriptor: descriptor, size: size)
+            switch design {
+            case .default:
+                return UIFont.systemFont(ofSize: size, weight: weight)
+            case .monospaced:
+                return UIFont.monospacedSystemFont(ofSize: size, weight: weight)
+            case .serif, .rounded:
+                let base = UIFont.systemFont(ofSize: size, weight: weight)
+                guard let descriptor = base.fontDescriptor.withDesign(design) else {
+                    return base
+                }
+                return UIFont(descriptor: descriptor, size: size)
+            default:
+                return UIFont.systemFont(ofSize: size, weight: weight)
+            }
         }
     }
 }
@@ -51,6 +66,42 @@ public enum ThemeColorSpec: Equatable, Sendable {
 }
 
 enum ThemeResolver {
+    private static var registeredBundleFontNames = Set<String>()
+
+    static func loadCustomFont(named name: String, size: CGFloat) -> UIFont? {
+        if let font = UIFont(name: name, size: size) {
+            return font
+        }
+        registerBundledFontIfNeeded(named: name)
+        return UIFont(name: name, size: size)
+    }
+
+    private static func registerBundledFontIfNeeded(named name: String) {
+        guard !registeredBundleFontNames.contains(name) else { return }
+        registeredBundleFontNames.insert(name)
+
+        let url =
+            Bundle.main.url(forResource: name, withExtension: "ttf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: name, withExtension: "ttf")
+            ?? Bundle.main.url(forResource: name, withExtension: "otf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: name, withExtension: "otf")
+        guard let url else { return }
+
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+
+    static func inferredWeight(from fontName: String) -> UIFont.Weight {
+        let lower = fontName.lowercased()
+        if lower.contains("semibold") { return .semibold }
+        if lower.contains("bold") { return .bold }
+        if lower.contains("medium") { return .medium }
+        if lower.contains("light") { return .light }
+        if lower.contains("thin") { return .thin }
+        if lower.contains("black") { return .black }
+        if lower.contains("heavy") { return .heavy }
+        return .regular
+    }
+
     static func font(from font: Font, traitCollection: UITraitCollection) -> ThemeFontSpec {
         // Map common SwiftUI text styles to UIFont.TextStyle
         if font == .body { return .textStyle(.body) }
@@ -80,6 +131,10 @@ enum ThemeResolver {
         traitCollection: UITraitCollection
     ) -> UIFont? {
         guard let spec else { return base }
+        if case .custom = spec {
+            return spec.resolve(traitCollection: traitCollection)
+        }
+
         var font = spec.resolve(traitCollection: traitCollection)
 
         if let weight {
